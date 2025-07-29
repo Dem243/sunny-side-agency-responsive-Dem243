@@ -1,0 +1,256 @@
+name: Analyse HTML, CSS, Media Queries + Évaluation
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  analyse-feedback:
+    runs-on: ubuntu-latest
+    name: Feedback automatisé HTML + CSS + Responsive
+
+    steps:
+      - name: Cloner le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Initialiser le projet
+        run: npm init -y
+
+      - name: Installer les dépendances
+        run: |
+          npm install -g htmlhint
+          npm install --save-dev stylelint stylelint-config-standard postcss postcss-safe-parser postcss-selector-parser
+
+      - name: Créer config Stylelint
+        run: |
+          echo '{
+            "extends": "stylelint-config-standard"
+          }' > .stylelintrc.json
+
+      - name: Créer config HTMLHint
+        run: |
+          echo '{
+            "tag-pair": true,
+            "alt-require": true,
+            "doctype-first": true,
+            "title-require": true
+          }' > .htmlhintrc
+
+      - name: Générer feedback initial HTML
+        run: |
+          echo "# Feedback Automatisé" > feedback.md
+          echo "## Feedback HTML" >> feedback.md
+          htmlhint **/*.html --format=json > html-report.json || true
+
+          node << 'EOF'
+          const fs = require("fs");
+          try {
+            const data = JSON.parse(fs.readFileSync("html-report.json", "utf8"));
+            const feedback = data.map(file =>
+              file.messages.map(msg => {
+                let line = msg.line;
+                let message = msg.message;
+                let suggestion = "";
+                if (msg.rule.id === "tag-pair") suggestion = "→ Fermer la balise.";
+                if (msg.rule.id === "alt-require") suggestion = "→ Ajouter l’attribut alt.";
+                if (msg.rule.id === "title-require") suggestion = "→ Ajouter un <title>.";
+                if (msg.rule.id === "doctype-first") suggestion = "→ Ajouter <!DOCTYPE html> au début.";
+                return `❌ Ligne ${line} : ${message} ${suggestion}`;
+              }).join("\n")
+            ).join("\n\n");
+            fs.appendFileSync("feedback.md", feedback || "✅ Aucune erreur HTML détectée.\n");
+          } catch {
+            fs.appendFileSync("feedback.md", "❌ Erreur lors de l'analyse HTML.\n");
+          }
+          EOF
+
+      - name: Analyse CSS enrichie + media queries intelligentes
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          const postcss = require("postcss");
+          const safeParser = require("postcss-safe-parser");
+
+          const files = fs.readdirSync(".").filter(f => f.endsWith(".css"));
+          let feedback = "\n## Feedback CSS enrichi\n";
+          let unitCounts = { px: 0, em: 0, rem: 0, percent: 0, vh: 0, vw: 0 };
+          let stylesGlobal = {};
+          let mediaScopes = [];
+          let invalidSelectors = [];
+
+          for (const file of files) {
+            const content = fs.readFileSync(file, "utf8");
+            const lines = content.split(/\r?\n/);
+            const root = postcss.parse(content, { parser: safeParser });
+
+            root.walk((node) => {
+              if (node.type === "decl") {
+                const unitMatch = node.value.match(/(\d+)(px|em|rem|%|vh|vw)\b/g);
+                if (unitMatch) {
+                  unitMatch.forEach(u => {
+                    const unit = u.match(/[a-z%]+/)[0];
+                    if (unit === "%") unitCounts.percent++;
+                    else unitCounts[unit] = (unitCounts[unit] || 0) + 1;
+                  });
+                }
+                const parent = node.parent;
+                if (parent && parent.selector && parent.type === "rule") {
+                  const sel = parent.selector;
+                  if (!stylesGlobal[sel]) stylesGlobal[sel] = new Set();
+                  stylesGlobal[sel].add(node.prop);
+                }
+              }
+
+              if (node.type === "atrule" && node.name === "media") {
+                const params = node.params;
+                const type = /max-width\s*:\s*(\d+)px/.exec(params);
+                const scope = type ? (parseInt(type[1]) <= 768 ? "mobile" : "tablet") : "autre";
+                const mediaSelectors = {};
+
+                node.walkRules(rule => {
+                  const lineNumber = rule.source && rule.source.start ? rule.source.start.line : null;
+                  const sel = rule.selector;
+                  rule.walkDecls(decl => {
+                    if (!mediaSelectors[sel]) mediaSelectors[sel] = [];
+                    mediaSelectors[sel].push({ prop: decl.prop, line: lineNumber });
+                  });
+                });
+
+                mediaScopes.push({ type: scope, query: params, selectors: mediaSelectors });
+              }
+            });
+
+            // détecter erreurs basiques (ex : width: rem;)
+            lines.forEach((line, i) => {
+              const lineNum = i + 1;
+              if (/:(\s*)rem;|\d+ma-width|\d+vhv|\d+vwv/.test(line)) {
+                feedback += `❌ ${file}, ligne ${lineNum} : Unité ou valeur invalide (“${line.trim()}”).\n`;
+              }
+            });
+          }
+
+          feedback += "\n### Utilisation des unités CSS :\n";
+          for (let [u, v] of Object.entries(unitCounts)) {
+            const label = u === "percent" ? "%" : u;
+            feedback += `- ${label} : ${v}\n`;
+          }
+
+          const totalUnits = Object.values(unitCounts).reduce((a, b) => a + b, 0);
+          const pxCount = unitCounts.px || 0;
+          const relCount = totalUnits - pxCount;
+          if (relCount >= pxCount) {
+            feedback += "\n✅ Bon usage des unités relatives pour le responsive.\n";
+          } else {
+            feedback += "\n⚠️ Trop d’unités absolues (`px`). Préférez `em`, `rem`, `%`, `vh`.\n";
+          }
+
+          feedback += "\n### Vérification des Media Queries :\n";
+          if (mediaScopes.length === 0) {
+            feedback += "❌ Aucune media query détectée.\n";
+          }
+
+          let tabletQuery = false;
+          for (const mq of mediaScopes) {
+            if (/min-width\s*:\s*768px/.test(mq.query) && /max-width\s*:\s*1024px/.test(mq.query)) tabletQuery = true;
+          }
+          if (!tabletQuery) feedback += "❌ Media query pour tablette absente → Ajouter `@media (min-width: 768px) and (max-width: 1024px)`.\n";
+
+          for (const mq of mediaScopes) {
+            feedback += `\n✅ @media (${mq.query}) → ${mq.type.toUpperCase()}\n`;
+            for (const [sel, props] of Object.entries(mq.selectors)) {
+              if (stylesGlobal[sel]) {
+                const baseProps = stylesGlobal[sel];
+                const commonProps = props.filter(p => baseProps.has(p.prop));
+                if (commonProps.length > 0) {
+                  feedback += `✅ Le sélecteur \`${sel}\` redéfinit : ${commonProps.map(p => p.prop).join(", ")}\n`;
+                } else {
+                  feedback += `❌ Le sélecteur \`${sel}\` ne redéfinit aucune propriété existante du flux principal.\n`;
+                  invalidSelectors.push({ sel, line: props[0].line });
+                }
+              } else {
+                feedback += `❌ Ligne ${props[0].line} : Le sélecteur \`${sel}\` utilisé dans @media ne se trouve pas dans le CSS de base.\n`;
+                invalidSelectors.push({ sel, line: props[0].line });
+              }
+            }
+          }
+
+          feedback += "\n### Couverture responsive\n";
+          feedback += mediaScopes.some(mq => mq.type === "mobile") ? "✅ Responsive mobile détecté.\n" : "⚠️ Responsive mobile absent.\n";
+          feedback += tabletQuery ? "✅ Responsive tablette détecté.\n" : "⚠️ Responsive tablette absent.\n";
+
+          fs.writeFileSync("invalid-selectors.json", JSON.stringify(invalidSelectors));
+          fs.appendFileSync("feedback.md", feedback + "\n");
+          EOF
+
+      - name: Évaluation automatique (12 points)
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          const content = fs.readFileSync("feedback.md", "utf8");
+          const invalids = JSON.parse(fs.readFileSync("invalid-selectors.json", "utf8"));
+
+          let score = {
+            mediaQueries: 0,
+            responsiveLayout: 0,
+            accessibility: 0,
+            validation: 0
+          };
+
+          const hasMobile = content.includes("@media") && content.includes("mobile");
+          const hasTablet = content.includes("@media") && content.includes("tablette");
+
+
+
+          // Nouvelle logique séparée :
+          // 1.5/3 pour la présence des deux media queries (mobile ET tablette)
+          // 1.5/3 pour l'utilisation correcte des sélecteurs (tous doivent exister dans le CSS principal)
+          let mqPresenceScore = 0;
+          if (hasMobile && hasTablet) {
+            mqPresenceScore = 1.5;
+          } else if (hasMobile || hasTablet) {
+            mqPresenceScore = 1;
+          } else {
+            mqPresenceScore = 0;
+          }
+
+          // Vérification sélecteurs :
+          // Si tous les sélecteurs utilisés dans les media queries existent dans le CSS principal, 1.5/1.5
+          // Sinon, 0.5/1.5
+          let selectorScore = 1.5;
+          if (invalids.length > 0) {
+            selectorScore = 0.5;
+          }
+
+          score.mediaQueries = mqPresenceScore + selectorScore;
+
+          score.responsiveLayout = content.includes("Trop d’unités absolues") ? 1 : content.includes("Bon usage") ? 3 : 2;
+          score.accessibility = content.includes("<li") && content.includes("hamburger") ? 1 : 2;
+          score.validation = content.includes("Erreur") ? 1 : 3;
+
+          const total = score.mediaQueries + score.responsiveLayout + score.accessibility + score.validation;
+
+          const result = `
+          ## Évaluation automatique (sur 12 points)
+
+          **1. Utilisation des Media Queries** : ${score.mediaQueries}/3
+          **2. Adaptabilité & Cohérence Responsive** : ${score.responsiveLayout}/3
+          **3. Navigation & Accessibilité Mobile** : ${score.accessibility}/3
+          **4. Validation CSS & Tests** : ${score.validation}/3
+
+          **Note finale** : **${total} / 12**
+          `;
+          fs.appendFileSync("feedback.md", result);
+          EOF
+
+      - name: Commit et push du feedback
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add feedback.md
+          git commit -m "Ajout du feedback complet HTML/CSS + Media Query + Évaluation" || echo "Aucun changement"
+          git push
