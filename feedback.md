@@ -7,14 +7,14 @@
 ## Feedback CSS enrichi
 
 ### Utilisation des unités CSS :
-- px : 30
-- em : 3
-- rem : 16
+- px : 11
+- em : 8
+- rem : 30
 - % : 0
-- vh : 2
+- vh : 3
 - vw : 2
 
-⚠️ Trop d’unités absolues (`px`). Préférez `em`, `rem`, `%`, `vh`.
+✅ Bon usage des unités relatives pour le responsive.
 
 ### Vérification des Media Queries :
 ❌ Media query pour tablette absente → Ajouter `@media (min-width: 768px) and (max-width: 1024px)`.
@@ -44,6 +44,11 @@
 ✅ Le sélecteur `.item-img2` redéfinit : background-image, background-position
 ✅ Le sélecteur `.item-img3` redéfinit : background-image
 ✅ Le sélecteur `.item-img4` redéfinit : background-image
+✅ Le sélecteur `footer h4` redéfinit : font-size
+✅ Le sélecteur `nav.menu-footer ul` redéfinit : font-size
+✅ Le sélecteur `footer .lien-icone` redéfinit : display, gap
+✅ Le sélecteur `footer .mentions` redéfinit : font-size
+✅ Le sélecteur `.mentions a` redéfinit : text-decoration
 
 ### Couverture responsive
 ✅ Responsive mobile détecté.
@@ -53,8 +58,8 @@
 ## Évaluation automatique (sur 12 points)
 
 **1. Utilisation des Media Queries** : 3/3
-**2. Adaptabilité & Cohérence Responsive** : 1/3
+**2. Adaptabilité & Cohérence Responsive** : 3/3
 **3. Navigation & Accessibilité Mobile** : 2/3
 **4. Validation CSS & Tests** : 3/3
 
-**Note finale** : **9 / 12**
+**Note finale** : **11 / 12**
