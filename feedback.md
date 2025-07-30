@@ -17,7 +17,6 @@
 ✅ Bon usage des unités relatives pour le responsive.
 
 ### Vérification des Media Queries :
-❌ Media query pour tablette absente → Ajouter `@media (min-width: 768px) and (max-width: 1024px)`.
 
 ✅ @media (screen and (max-width: 425px)) → MOBILE
 ✅ Le sélecteur `header.bg-banniere` redéfinit : background-image, min-height
@@ -50,9 +49,11 @@
 ✅ Le sélecteur `footer .mentions` redéfinit : font-size
 ✅ Le sélecteur `.mentions a` redéfinit : text-decoration
 
+✅ @media ((min-width: 768px) and (max-width: 1024px)) → TABLET
+
 ### Couverture responsive
 ✅ Responsive mobile détecté.
-⚠️ Responsive tablette absent.
+✅ Responsive tablette détecté.
 
 
 ## Évaluation automatique (sur 12 points)
