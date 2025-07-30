@@ -1,9 +1,7 @@
 # Feedback Automatisé
 ## Feedback HTML
-❌ Ligne 63 : Tag must be paired, no start tag: [ </h2> ] → Fermer la balise.
-❌ Ligne 73 : Tag must be paired, missing: [ </h3> ], start tag match failed [ <h3> ] on line 63. → Fermer la balise.
-❌ Ligne 75 : Tag must be paired, no start tag: [ </h2> ] → Fermer la balise.
-❌ Ligne 81 : Tag must be paired, missing: [ </h3> ], start tag match failed [ <h3> ] on line 75. → Fermer la balise.
+✅ Aucune erreur HTML détectée.
+
 ## Feedback CSS enrichi
 
 ### Utilisation des unités CSS :
