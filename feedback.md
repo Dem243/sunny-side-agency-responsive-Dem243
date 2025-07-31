@@ -16,7 +16,7 @@
 
 ### Vérification des Media Queries :
 
-✅ @media (screen and (max-width: 425px)) → MOBILE
+✅ @media (screen and (max-width: 768px)) → MOBILE
 ✅ Le sélecteur `header.bg-banniere` redéfinit : background-image, min-height
 ✅ Le sélecteur `.list-header` redéfinit : display
 ✅ Le sélecteur `.menu-icon` redéfinit : display, padding
