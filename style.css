@@ -26,6 +26,7 @@ header.bg-banniere {
     background-size: cover;
     height: 100vh;
     color: #FEFBF7;
+    padding-top: 1.3rem;
 
 }
 
@@ -33,7 +34,7 @@ nav.navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-block: 20px;
+
 }
 
 .logo-site {
@@ -51,14 +52,15 @@ nav.navbar {
     margin-right: 30px;
 }
 
-.navbar a {
+.navbar li a {
     text-decoration: none;
     color: #FEFBF7;
+    transition: 0.3s ease ;
 }
 
-.navbar a:hover {
-    text-decoration: solid;
-
+.navbar li:hover a {
+    text-decoration: underline;
+    opacity: 0.7;
 }
 
 li {
@@ -71,11 +73,17 @@ li {
     border-radius: 50px;
     padding: 10px;
     font-weight: bold;
+
 }
 
-a.cta-contact:hover {
-    opacity: 0.8;
-    transition: 0.5s;
+li a.cta-contact:hover {
+    background-color: #6FCFFF;
+    color: #FEFBF7;
+    padding: 1rem;
+    opacity: 1;
+    text-decoration: none;
+    transition: 0.5s ease-in-out;
+
 }
 
 .content-header {
@@ -85,7 +93,7 @@ a.cta-contact:hover {
 }
 
 .title-banniere {
-    padding-block: 1.2em;
+    padding-block: 1.7em;
     font-size: 3rem;
     font-family: var(--font-family);
 }
@@ -114,12 +122,15 @@ h4 {
 
 .article div {
     width: 50%;
-    min-height: 30rem;
+    min-height: 35rem;
 }
 
-.img-style {
-    background-position: center;
+.img-style p {
+
+    width: 58%;
+
 }
+
 
 .transform-img {
     background-image: url(images/desktop/image-transform.jpg);
@@ -129,15 +140,18 @@ h4 {
 
 .stand-img {
     background-image: url(images/desktop/image-stand-out.jpg);
+    background-size: cover;
 
 }
 
 .graphic-design {
     background-image: url(images/desktop/image-graphic-design.jpg);
+    background-size: cover;
 }
 
 .photograph {
     background-image: url(images/desktop/image-photography.jpg);
+    background-size: cover;
 }
 
 .contenu-article {
@@ -278,7 +292,7 @@ footer {
 
 footer h4 {
     margin-top: 50px;
-    font-size: 1.8rem;
+    font-size: 2rem;
     font-family: var(--font-family);
 
 }
@@ -293,6 +307,25 @@ nav.menu-footer ul {
 footer .lien-icone {
     display: flex;
     gap: 2.5em;
+
+}
+
+
+
+
+footer li>a {
+    text-decoration: none;
+    color: #59626B;
+}
+footer a:hover{
+color: #FEFBF7;
+
+}
+footer .lien-icone a img {
+transition: filter 0.3 ease;
+}
+footer .lien-icone a:hover img {
+filter: brightness(0) saturate(100%) invert(100%);
 }
 
 footer .mentions {
@@ -300,7 +333,7 @@ footer .mentions {
     color: black;
     position: relative;
     top: 1rem;
-    font-size: 0.6em;
+    font-size: 1em;
 }
 
 .mentions a {
@@ -326,7 +359,7 @@ footer .mentions {
 
     .menu-icon {
         display: block;
-        padding-right: 1em;
+        padding: 0 1.2em 0.7em 0;
     }
 
     input[type="checkbox"] {
@@ -339,7 +372,7 @@ footer .mentions {
         align-items: center;
         justify-content: flex-start;
         position: absolute;
-        top: 3rem;
+        top: 3.5rem;
         left: 0;
         max-height: 100vh;
         min-width: 100vw;
@@ -363,6 +396,7 @@ footer .mentions {
 
     .title-banniere {
         font-size: 1.5em;
+        padding-bottom: 3.5em;
 
     }
 
@@ -390,24 +424,27 @@ footer .mentions {
 
     .transform-img {
         background-image: url(images/mobile/image-transform.jpg);
-
+        background-position: center;
 
     }
 
     .stand-img {
         background-image: url(images/mobile/image-stand-out.jpg);
+        background-position: center;
 
     }
 
     .graphic-design {
         background-image: url(images/mobile/image-graphic-design.jpg);
         background-size: cover;
+        background-position: center;
     }
 
     .photograph {
         background-image: url(images/mobile/image-photography.jpg);
         background-size: cover;
         background-position: top;
+
     }
 
     p {
@@ -420,7 +457,7 @@ footer .mentions {
 
     .contain-test {
         flex-direction: column;
-        gap: 7rem
+        gap: 4rem
     }
 
     .container-img {
@@ -461,13 +498,14 @@ footer .mentions {
     }
 
     nav.menu-footer ul {
-        font-size: 1.3rem;
+        font-size: 1.2rem;
 
     }
 
     footer .lien-icone {
         display: flex;
         gap: 2.5em;
+        font-size: 1.2rem;
     }
 
     footer .mentions {
@@ -479,6 +517,58 @@ footer .mentions {
         text-decoration: none;
     }
 }
-@media (min-width: 768px) and (max-width: 1024px){
+
+@media (min-width: 768px) and (max-width: 1024px) {
+
+
+    .title-banniere {
+        font-size: 2.5rem;
+
+    }
+
+    .transform-img {
+        background-position: center;
+
+
+    }
+
+    .stand-img {
+        background-position: center;
+        ;
+
+    }
+
+    .graphic-design {
+
+        background-position: center;
+    }
+
+    .photograph {
+
+        background-position: top;
+    }
+
+
+    .contain-test {
+        box-sizing: border-box;
+
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-around;
+        padding-top: 3rem;
+
+
+
+    }
+
+    .contain-test div {
+        width: 50%;
+
+
+    }
+
+    .item-contain-change {
+        padding-top: 2rem;
+    }
 
 }
