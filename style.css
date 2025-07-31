@@ -55,7 +55,7 @@ nav.navbar {
 .navbar li a {
     text-decoration: none;
     color: #FEFBF7;
-    transition: 0.3s ease ;
+    transition: 0.3s ease;
 }
 
 .navbar li:hover a {
@@ -86,10 +86,12 @@ li a.cta-contact:hover {
 
 }
 
-.content-header {
+/* Classe utilitaire pour flex et la direction des éléments sont disposés en colonne, ensuite alignes les éléments au centre à l'axe verticale*/
+.flex-column-al-center {
     display: flex;
     flex-direction: column;
     align-items: center;
+
 }
 
 .title-banniere {
@@ -214,24 +216,18 @@ section.container-test {
 .container-test h3 {
     text-align: center;
     font-family: 'barlow', serif;
-    ;
-
 }
 
 
-div.item-contain {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
 
-.item-contain img {
+
+.img-testi {
     width: 5rem;
     border-radius: 50%;
     margin-bottom: 3rem;
 }
 
-.item-contain p {
+.flex-column-al-center p {
     text-align: center;
     padding-inline: 2.5rem;
     padding-bottom: 2rem;
@@ -283,9 +279,6 @@ div.item-contain {
 footer {
     min-height: 20rem;
     background-color: #90D4C4;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     gap: 2.5rem;
 
 }
@@ -317,15 +310,18 @@ footer li>a {
     text-decoration: none;
     color: #59626B;
 }
-footer a:hover{
-color: #FEFBF7;
+
+footer a:hover {
+    color: #FEFBF7;
 
 }
+
 footer .lien-icone a img {
-transition: filter 0.3 ease;
+    transition: filter 0.3 ease;
 }
+
 footer .lien-icone a:hover img {
-filter: brightness(0) saturate(100%) invert(100%);
+    filter: brightness(0) saturate(100%) invert(100%);
 }
 
 footer .mentions {
@@ -340,10 +336,8 @@ footer .mentions {
     text-decoration: none;
 }
 
-/*
-@media screen and (max-width: 425px) and(min-height: 768px) */
 
-@media screen and (max-width: 425px) {
+@media screen and (max-width: 768px) {
 
 
     header.bg-banniere {
@@ -401,7 +395,6 @@ footer .mentions {
     }
 
     .article {
-
         flex-direction: column-reverse;
     }
 
@@ -457,7 +450,7 @@ footer .mentions {
 
     .contain-test {
         flex-direction: column;
-        gap: 4rem
+        gap: 4rem;
     }
 
     .container-img {
@@ -551,7 +544,6 @@ footer .mentions {
 
     .contain-test {
         box-sizing: border-box;
-
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-around;
